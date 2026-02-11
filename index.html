@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confidential Case File</title>  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">  <style>
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#1a1a1f;
+      font-family:'Source Serif 4',serif;
+      overflow:hidden;
+    }
+
+    .card{
+      width:94%;
+      max-width:560px;
+      background:#f6f1e7;
+      padding:38px;
+      border-radius:10px;
+      box-shadow:0 35px 80px rgba(0,0,0,.55);
+      border:2px solid #cfc6b8;
+      position:relative;
+      box-sizing:border-box;
+    }
+
+    h1{
+      font-family:'Playfair Display',serif;
+      font-size:30px;
+      text-align:center;
+      margin:0 0 6px 0;
+    }
+
+    .sub{
+      text-align:center;
+      font-size:12px;
+      margin-bottom:24px;
+      text-transform:uppercase;
+      letter-spacing:2px;
+      color:#555;
+    }
+
+    .section{margin:14px 0;}
+
+    .label{
+      font-size:11px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      color:#666;
+      font-weight:600;
+    }
+
+    .value{font-size:17px;margin-top:4px;}
+
+    /* FIX: proper wrapping + spaces preserved */
+    .type{
+      display:block;
+      font-size:16px;
+      line-height:1.6;
+      min-height:64px;
+      white-space:pre-wrap;   /* preserves spaces */
+      word-break:break-word;
+      border-right:2px solid #333;
+      padding-right:4px;
+      box-sizing:border-box;
+      max-width:100%;
+      animation:blink 1s step-end infinite;
+    }
+
+    @keyframes blink{50%{border-color:transparent}}
+
+    button{
+      padding:11px 20px;
+      border-radius:6px;
+      border:1px solid #222;
+      background:#222;
+      color:#fff;
+      cursor:pointer;
+      margin-top:18px;
+      font-family:inherit;
+      transition:transform .2s ease;
+    }
+
+    button:hover{transform:scale(1.05)}
+
+    .no{
+      background:#ddd;
+      color:#222;
+      border:1px solid #999;
+      position:relative;
+    }
+
+    .hidden{display:none}
+
+    .buttons{position:relative;height:90px;margin-top:10px}
+
+    .stamp{
+      position:absolute;
+      top:14px;
+      right:14px;
+      border:3px solid #b91c1c;
+      color:#b91c1c;
+      font-weight:bold;
+      padding:5px 10px;
+      transform:rotate(12deg);
+      display:none;
+    }
+
+    .appealMsg{
+      font-size:14px;
+      margin-top:8px;
+      color:#444;
+      min-height:22px;
+      font-style:italic;
+      text-align:center;
+    }
+
+    .heart{
+      position:fixed;
+      font-size:18px;
+      animation:rise 3s linear forwards;
+      pointer-events:none;
+    }
+
+    @keyframes rise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-140px) scale(1.8)}}
+  </style></head><body>  <div class="card">
+    <div id="stamp" class="stamp">APPROVED ❤</div><!-- PAGE 1 -->
+<div id="p1">
+  <h1>Case File</h1>
+  <div class="sub">Court of Romantic Affairs</div>
+
+  <div class="section">
+    <div class="label">Advocate</div>
+    <div class="value">Rohinth Sujith</div>
+  </div>
+
+  <div class="section">
+    <div class="label">Complainant</div>
+    <div class="value">Someone who can't stop thinking about you</div>
+  </div>
+
+  <div class="section">
+    <div class="label">Date of Summons</div>
+    <div class="value">14th February 2026</div>
+  </div>
+
+  <button onclick="next(2)">Open File</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="p2" class="hidden">
+  <h1>Evidence Log</h1>
+  <p id="t1" class="type"></p>
+  <button onclick="next(3)">Next</button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="p3" class="hidden">
+  <h1>Witness Statement</h1>
+  <p id="t2" class="type"></p>
+  <button onclick="next(4)">Proceed to Verdict</button>
+</div>
+
+<!-- PAGE 4 -->
+<div id="p4" class="hidden">
+  <h1>Final Verdict</h1>
+  <p id="t3" class="type"></p>
+
+  <div class="buttons" id="buttonArea">
+    <button onclick="accept()">Accept Summons</button>
+    <button class="no" id="noBtn">File Appeal</button>
+  </div>
+  <div id="appealText" class="appealMsg"></div>
+</div>
+
+<div id="result" class="hidden" style="margin-top:14px;font-weight:600;text-align:center"></div>
+
+  </div>  <script>
+    function show(id){
+      ['p1','p2','p3','p4'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function next(n){
+      show('p'+n);
+
+      if(n===2) typeWriter('t1','Frequent smiling. Sudden butterflies. Repeated thoughts about Rohinth Sujith recorded beyond reasonable doubt.');
+      if(n===3) typeWriter('t2','Witness states: "He is guilty of unexpected charm and has unlawfully occupied my heart."');
+      if(n===4) typeWriter('t3','Therefore, the Court respectfully requests your presence as my Valentine.');
+    }
+
+    /* FIX: true character-by-character typing with spaces */
+    function typeWriter(id,text){
+      const el=document.getElementById(id);
+      el.textContent='';
+      let i=0;
+      const timer=setInterval(()=>{
+        el.textContent += text[i];
+        i++;
+        if(i>=text.length) clearInterval(timer);
+      },22);
+    }
+
+    function accept(){
+      document.getElementById('stamp').style.display='block';
+      const r=document.getElementById('result');
+      r.classList.remove('hidden');
+      r.textContent='Case closed. Date confirmed. See you on 14th Feb ❤';
+      for(let i=0;i<25;i++) setTimeout(createHeart,i*70);
+    }
+
+    function createHeart(){
+      const h=document.createElement('div');
+      h.className='heart';
+      h.textContent='❤';
+      h.style.left=Math.random()*100+'vw';
+      h.style.top='80vh';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),3000);
+    }
+
+    /* FIX: appeal now always shows quips */
+    const noBtn=document.getElementById('noBtn');
+    const area=document.getElementById('buttonArea');
+    const appealText=document.getElementById('appealText');
+
+    let scale=1;
+
+    const quips=[
+      'Objection overruled.',
+      'Appeal dismissed with costs.',
+      'Motion struck off the record.',
+      'Court finds the plea adorable but invalid.',
+      'Higher court unavailable for emotional matters.',
+      'Jurisdiction denied. Please try Accept.'
+    ];
+
+    noBtn.addEventListener('click',()=>{
+      const msg = quips[Math.floor(Math.random()*quips.length)];
+      appealText.textContent = msg;
+    });
+
+    area.addEventListener('mousemove',e=>{
+      const rect=noBtn.getBoundingClientRect();
+      const dx=e.clientX-(rect.left+rect.width/2);
+      const dy=e.clientY-(rect.top+rect.height/2);
+      const dist=Math.sqrt(dx*dx+dy*dy);
+
+      if(dist<90){
+        const maxX=area.offsetWidth-rect.width;
+        const maxY=area.offsetHeight-rect.height;
+
+        noBtn.style.position='absolute';
+        noBtn.style.left=Math.random()*maxX+'px';
+        noBtn.style.top=Math.random()*maxY+'px';
+
+        scale*=0.85;
+        if(scale<0.3) scale=0.3;
+        noBtn.style.transform='scale('+scale+')';
+      }
+    });
+  </script></body>
+</html>
